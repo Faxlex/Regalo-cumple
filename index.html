@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Línea vital para que se vea bien en celulares -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Feliz Cumpleaños - Para Alguien Especial</title>
+    <style>
+        /* Importar tipografías elegantes de Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;600&display=swap');
+
+        :root {
+            --color-principal: #d1497b; /* Rosa fuerte lirio */
+            --color-suave: #ffb6c1; /* Rosa pastel */
+            --color-fondo: #fffaf0; /* Crema papel */
+            --sombra: rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Evita scrolls raros en móviles */
+            position: relative;
+        }
+
+        /* --- FONDO DE PANTALLA MEJORADO --- */
+        .background-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Imagen de fondo de lirios rosas (puedes cambiar esta URL por otra si gustas) */
+            background-image: url('https://images.unsplash.com/photo-1596431919420-5c1a7e28b18a?q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            filter: blur(5px); /* Efecto desenfoque para que resalte el sobre */
+            transform: scale(1.1); /* Evita bordes blancos por el blur */
+            z-index: -2;
+        }
+
+        .background-color-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 228, 225, 0.5); /* Capa rosa semitransparente */
+            z-index: -1;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL RESPONSIVE --- */
+        .container {
+            position: relative;
+            /* Ancho relativo: 90% en móviles, máximo 600px en PC */
+            width: 90%;
+            max-width: 600px; 
+            /* Alto relativo basado en el ancho para mantener proporción */
+            height: 60vw; 
+            max-height: 400px;
+            perspective: 1500px; /* Necesario para el efecto 3D de la solapa */
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* --- EL SOBRE --- */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--color-principal);
+            border-radius: 10px;
+            box-shadow: 0 15px 35px var(--sombra);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3;
+            transition: transform 0.8s ease, opacity 0.5s ease 0.8s;
+        }
+
+        /* Texto frontal del sobre */
+        .envelope-text {
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .envelope-text h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 8vw; /* Tamaño de fuente relativo al ancho de pantalla */
+        }
+        
+        @media (min-width: 600px) {
+            .envelope-text h1 { font-size: 48px; } /* Límite para pantallas grandes */
+        }
+
+        .envelope-text p {
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Solapa triangular del sobre (HTML vacío .flap) */
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 0; height: 0;
+            border-left: 45vw solid transparent; /* Ancho relativo */
+            border-right: 45vw solid transparent;
+            border-top: 20vw solid var(--color-principal); /* Alto relativo */
+            border-top-color: #e05e8b; /* Color ligeramente diferente para notar el pliegue */
+            transform-origin: top;
+            z-index: 5;
+            transition: transform 0.5s ease 0.3s;
+        }
+        
+        /* Ajuste de solapa para pantallas grandes */
+        @media (min-width: 600px) {
+            .flap {
+                border-left-width: 300px;
+                border-right-width: 300px;
+                border-top-width: 134px;
+            }
+        }
+
+        /* --- LA CARTA (Grande y central) --- */
+        .letter {
+            position: absolute;
+            /* Empieza pequeña y centrada dentro del sobre */
+            top: 10%; left: 5%;
+            width: 90%;
+            height: 80%;
+            background-color: var(--color-fondo);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 30px;
+            z-index: 2;
+            opacity: 0;
+            transition: all 0.8s ease 0.6s;
+            overflow: hidden; /* Importante para el inicio */
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #f3e5dc;
+        }
+
+        /* --- ESTADOS CUANDO SE ABRE (Activado por JS) --- */
+        
+        /* 1. La solapa se levanta */
+        .container.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1; /* Pasa detrás de la carta al abrirse */
+        }
+
+        /* 2. El sobre se mueve hacia abajo y desaparece */
+        .container.open .envelope {
+            transform: translateY(100vh);
+            opacity: 0;
+        }
+
+        /* 3. La carta sale, crece y ocupa la pantalla */
+        .container.open .letter {
+            opacity: 1;
+            /* Ocupa casi toda la pantalla en móvil */
+            top: -50vh; /* Sube desde el centro */
+            left: -5%; /* Se centra respecto a la pantalla, no al container */
+            width: 100vw;
+            height: 90vh; /* Alto casi total */
+            max-width: 650px; /* Límite para PC */
+            transform: translateY(50vh); /* Corrección de posición central */
+            z-index: 20;
+            overflow-y: auto; /* Permite leer si el texto es largo */
+            padding: 40px 25px;
+        }
+        
+        /* Ajuste para centrar en PC */
+        @media (min-width: 650px) {
+            .container.open .letter {
+                left: calc((600px - 650px) / 2); /* Centrado relativo al container maximo */
+            }
+        }
+
+        /* --- CONTENIDO DE LA CARTA --- */
+        .letter-header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .letter-header h2 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--color-principal);
+            font-size: 32px;
+        }
+
+        /* Decoración de lirios pequeños en el encabezado */
+        .lily-icon {
+            width: 50px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .letter-content {
+            font-size: 16px;
+            color: #444;
+            line-height: 1.8;
+            font-weight: 400;
+        }
+
+        .letter-content p {
+            margin-bottom: 15px;
+        }
+
+        /* Un pequeño divisor floral final */
+        .letter-footer {
+            text-align: center;
+            margin-top: auto; /* Empuja al final */
+            padding-top: 20px;
+            color: var(--color-suave);
+            font-size: 24px;
+        }
+
+        /* Estilo para resaltar palabras */
+        strong {
+            color: var(--color-principal);
+            font-weight: 600;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Capas de fondo de pantalla -->
+    <div class="background-overlay"></div>
+    <div class="background-color-layer"></div>
+
+    <!-- Contenedor interactivo -->
+    <div class="container" id="mainContainer">
+        
+        <!-- Solapa del sobre (visual) -->
+        <div class="flap"></div>
+
+        <!-- El Sobre (Frontal) -->
+        <div class="envelope">
+            <div class="envelope-text">
+                <h1>Para vosh</h1>
+                <p>Puchale para abrir 🌸</p>
+            </div>
+        </div>
+
+        <!-- La Carta (Interior) -->
+        <div class="letter">
+            <div class="letter-header">
+                <!-- Imagen placeholder de un Lirio (puedes cambiar la URL por un icono real) -->
+                <img src="lirio.PNG" alt="Lirio" class="lily-icon">
+                <h2>¡Feliz Cumple amoi!</h2>
+            </div>
+            
+            <div class="letter-content">
+                <p>Mi vida,</p>
+                
+                <p>Hoy es un día increíblemente especial, no solo porque sumas un año más de vida, sino porque este y los años que vienen por delante estaran llenos de momentos juntos y...  ¿sabes porque me alegra eso?</p>
+                
+                <p>Eres una persona absolutamente maravillosa, única y especial. Tu sonrisa tiene el poder de iluminar los días más grises, y tu buen corazón es algo que admiro profundamente cada día.</p>
+                
+                <p>Me siento la persona más afortunada por poder compartir este día contigo. Deseo que este nuevo año esté lleno de salud, risas, sueños cumplidos y momentos inolvidables. Te mereces todo lo mejor que la vida te pueda ofrecer.</p>
+                
+                <p>Nunca cambies, solo sigue mejorando como siempre lo haces. Pasala bien en este dia y todos los demas que se avecinan.</p>
+                
+                <p>Con todo mi cariño,</p>
+                <p style="font-family: 'Dancing Script', cursive; font-size: 22px;">Ale</p>
+            </div>
+
+            <div class="letter-footer">
+                🌸 💮 🌸
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pequeño script para manejar el clic y activar las clases CSS
+        const container = document.getElementById('mainContainer');
+
+        container.addEventListener('click', function() {
+            // Alterna la clase 'open'. Si haces clic otra vez, se cierra.
+            this.classList.toggle('open');
+        });
+    </script>
+
+</body>
+</html>
